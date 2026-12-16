@@ -759,7 +759,11 @@ def list_events(
     end_date: str | None = None,
     max_results: int = 50,
 ):
-    """List calendar events in a date range."""
+    """List calendar events in a date range.
+
+    Without calendar_path only the default calendar is read, never shared or
+    additional calendars.
+    """
     max_results = min(max_results, 500)
     ns = get_namespace()
 
@@ -800,20 +804,13 @@ def list_events(
 
     if calendar_path:
         folder = _resolve_folder(ns, calendar_path)
-        _collect_events(folder, calendar_path)
     else:
-        def _walk(folder, prefix):
-            path = _folder_to_path(folder, prefix)
-            if folder.DefaultItemType == OL_APPOINTMENT_ITEM:
-                _collect_events(folder, path)
-            for i in range(1, folder.Folders.Count + 1):
-                try:
-                    _walk(folder.Folders.Item(i), path)
-                except Exception:
-                    pass
-
-        for i in range(1, ns.Folders.Count + 1):
-            _walk(ns.Folders.Item(i), "")
+        # Only the user's own default calendar. Walking every mounted calendar
+        # mixed other people's events into the result and could make Office
+        # open sign-in prompts for foreign tenants (AADSTS90072).
+        folder = ns.GetDefaultFolder(OL_FOLDER_CALENDAR)
+        calendar_path = _folder_to_path(folder, folder.Parent.Name)
+    _collect_events(folder, calendar_path)
 
     results.sort(key=lambda x: x["start"])
     return results

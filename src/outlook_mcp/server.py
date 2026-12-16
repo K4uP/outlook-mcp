@@ -319,7 +319,8 @@ async def listEvents(
     """List calendar events in a date range. Without arguments returns next 7 days.
 
     Args:
-        calendarPath: Calendar folder path (default: all calendars).
+        calendarPath: Calendar folder path (default: the user's own default calendar only).
+            For a shared or additional calendar pass its path from listCalendars.
         startDate: Start of range, ISO 8601 (default: now).
         endDate: End of range, ISO 8601 (default: now + 7 days).
         maxResults: Maximum events to return (default 50, max 500).

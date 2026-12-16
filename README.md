@@ -86,8 +86,8 @@ Restart Claude Code afterwards and verify with `claude mcp list`.
 
 - `mcpServers` config belongs in `~/.claude.json` (user scope) — putting it in
   `settings.json` does nothing.
-- `listEvents` without `calendarPath` mixes in shared/delegate calendars; pass
-  the explicit calendar path when you need one person's availability.
+- `listEvents` without `calendarPath` reads only your own default calendar. For
+  a shared or additional calendar, pass its path from `listCalendars`.
 - `createEvent`: omit `calendarId` for the default calendar; some Exchange
   setups fail when the default calendar is addressed by explicit id.
 - Mail "sent" via `sendMail` is only displayed — nothing leaves the machine
